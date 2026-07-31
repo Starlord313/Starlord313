@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sumerah</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rozha+One&family=Mukta:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@0,400;1,400;1,500&family=Caveat:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#22050f;
+    --wine:#4a1128;
+    --wine-2:#6b1a3a;
+    --rose:#d98a9c;
+    --blush:#f3d9c9;
+    --cream:#faf1e6;
+    --gold:#c9a24b;
+    --gold-soft:#e3c580;
+    --shadow: 0 20px 60px rgba(20,3,10,0.45);
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background: radial-gradient(ellipse at 50% -10%, var(--wine-2) 0%, var(--ink) 55%, #170208 100%);
+    color:var(--cream);
+    font-family:'Mukta', sans-serif;
+    overflow-x:hidden;
+    min-height:100vh;
+  }
+
+  .hindi{ font-family:'Rozha One', serif; }
+  .eng{ font-family:'Cormorant Garamond', serif; font-style:italic; }
+
+  /* ambient floating petals */
+  .petal-field{
+    position:fixed; inset:0; pointer-events:none; z-index:1; overflow:hidden;
+  }
+  .petal{
+    position:absolute; top:-5%;
+    width:14px; height:14px;
+    background: radial-gradient(circle at 30% 30%, var(--rose), transparent 70%);
+    border-radius: 0 60% 0 60%;
+    opacity:0.55;
+    animation: fall linear infinite;
+  }
+  @keyframes fall{
+    to{ transform: translateY(112vh) rotate(300deg); }
+  }
+
+  section{
+    position:relative; z-index:2;
+    min-height:100vh;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding: 6vh 6vw;
+    text-align:center;
+  }
+
+  /* ---------- HERO / ENVELOPE ---------- */
+  #hero{ gap:28px; }
+  .eyebrow{
+    letter-spacing:0.35em; text-transform:uppercase; font-size:0.72rem;
+    color:var(--gold-soft); font-family:'Cormorant Garamond', serif;
+  }
+  .envelope-wrap{
+    perspective: 1400px;
+    width:min(340px, 78vw);
+    aspect-ratio: 3/2.05;
+    cursor:pointer;
+    user-select:none;
+  }
+  .envelope{
+    position:relative; width:100%; height:100%;
+  }
+  .env-back, .env-front, .env-flap{
+    position:absolute; inset:0;
+  }
+  .env-back{
+    background: linear-gradient(160deg, var(--wine-2), var(--wine));
+    border-radius:10px;
+    box-shadow: var(--shadow);
+  }
+  .letter{
+    position:absolute;
+    left:6%; right:6%; top:-42%;
+    height:78%;
+    background: var(--cream);
+    border-radius:6px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+    transition: transform 1.1s cubic-bezier(.2,.8,.2,1);
+    transform: translateY(46%);
+    z-index:1;
+    display:flex; align-items:center; justify-content:center;
+    padding: 18px;
+  }
+  .letter p{
+    color:var(--wine);
+    font-size:0.68rem;
+    line-height:1.5;
+    font-family:'Mukta', sans-serif;
+  }
+  .env-flap{
+    top:0; height:56%;
+    background: linear-gradient(200deg, var(--rose), var(--wine-2));
+    clip-path: polygon(0 0, 100% 0, 50% 62%);
+    transform-origin: top center;
+    transition: transform 1s cubic-bezier(.4,0,.2,1);
+    z-index:3;
+    border-radius: 10px 10px 0 0;
+  }
+  .env-front{
+    bottom:0; height:56%;
+    background: linear-gradient(0deg, var(--wine) 0%, var(--wine-2) 100%);
+    clip-path: polygon(0 100%, 100% 100%, 100% 0, 50% 55%, 0 0);
+    z-index:2;
+    border-radius: 0 0 10px 10px;
+  }
+  .seal{
+    position:absolute; left:50%; top:34%; transform:translate(-50%,-50%);
+    width:44px; height:44px; border-radius:50%;
+    background: radial-gradient(circle at 35% 30%, var(--gold-soft), var(--gold) 60%, #8a6a20 100%);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Rozha One', serif; color:var(--wine); font-size:1.1rem;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+    z-index:4;
+    transition: opacity 0.4s ease, transform 0.4s ease;
+  }
+  .envelope-wrap.open .env-flap{ transform: rotateX(180deg); }
+  .envelope-wrap.open .seal{ opacity:0; transform:translate(-50%,-50%) scale(0.6); }
+  .envelope-wrap.open .letter{ transform: translateY(-58%); }
+
+  .tap-hint{
+    font-size:0.78rem; color:var(--blush); opacity:0.75;
+    letter-spacing:0.05em;
+  }
+  .envelope-wrap.open ~ .tap-hint{ opacity:0; }
+
+  h1.title{
+    font-size: clamp(1.8rem, 5vw, 2.7rem);
+    margin:0; color:var(--cream);
+    text-shadow: 0 2px 20px rgba(0,0,0,0.4);
+  }
+  .scroll-cue{
+    margin-top: 10px; font-size:0.7rem; color:var(--gold-soft); opacity:0.8;
+    animation: bob 2.4s ease-in-out infinite;
+  }
+  @keyframes bob{ 0%,100%{transform:translateY(0);} 50%{transform:translateY(6px);} }
+
+  /* ---------- SORRY SECTION ---------- */
+  #sorry .card{
+    max-width: 620px;
+    background: linear-gradient(160deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02));
+    border: 1px solid rgba(230,197,128,0.25);
+    border-radius: 18px;
+    padding: 44px 34px;
+    backdrop-filter: blur(6px);
+  }
+  #sorry h2{
+    font-family:'Rozha One', serif; font-weight:400;
+    font-size: clamp(1.6rem, 4vw, 2.3rem);
+    color: var(--gold-soft);
+    margin: 0 0 22px;
+  }
+  #sorry p{
+    font-size: 1.05rem; line-height:1.9; color: var(--blush);
+    margin: 0 0 14px;
+  }
+  #sorry .signoff{
+    margin-top:24px; font-family:'Cormorant Garamond', serif; font-style:italic;
+    color: var(--gold-soft); font-size:1.1rem;
+  }
+
+  /* ---------- QUOTES SECTION ---------- */
+  #quotes{ gap: 30px; }
+  #quotes .label{
+    color:var(--gold-soft); letter-spacing:0.3em; text-transform:uppercase; font-size:0.7rem;
+  }
+  .quote-stage{
+    position:relative;
+    width:min(600px, 88vw);
+    height: 220px;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .quote-card{
+    position:absolute; inset:0;
+    display:flex; align-items:center; justify-content:center;
+    padding: 20px 28px;
+    opacity:0; transform: scale(0.94);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+    pointer-events:none;
+  }
+  .quote-card.active{ opacity:1; transform: scale(1); pointer-events:auto; }
+  .quote-card p{
+    font-family:'Cormorant Garamond', serif;
+    font-style: italic;
+    font-weight: 500;
+    font-size: clamp(1.3rem, 3.8vw, 1.9rem);
+    line-height:1.6;
+    color: var(--cream);
+    text-shadow: 0 2px 18px rgba(0,0,0,0.35);
+  }
+  .quote-dots{ display:flex; gap:8px; }
+  .dot{
+    width:7px; height:7px; border-radius:50%;
+    background: rgba(230,197,128,0.35);
+    cursor:pointer; transition: background 0.3s ease, transform 0.3s ease;
+  }
+  .dot.active{ background: var(--gold); transform: scale(1.3); }
+
+  /* ---------- NOTES SECTION ---------- */
+  #notes{ gap: 34px; }
+  #notes h2{
+    font-family:'Rozha One', serif; font-weight:400; color:var(--gold-soft);
+    font-size: clamp(1.5rem, 4vw, 2.1rem); margin:0;
+  }
+  .notes-grid{
+    display:grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 20px;
+    max-width: 1080px;
+    width:100%;
+  }
+  .note{
+    background: var(--blush);
+    color: var(--wine);
+    border-radius: 4px;
+    padding: 20px 18px 16px;
+    box-shadow: 0 12px 24px rgba(0,0,0,0.3);
+    transform: rotate(var(--r,-1.5deg));
+    position:relative;
+    transition: transform 0.35s ease;
+  }
+  .note:hover{ transform: rotate(0deg) translateY(-4px); }
+  .note::before{
+    content:"";
+    position:absolute; top:-8px; left:50%; transform:translateX(-50%);
+    width:16px; height:16px; border-radius:50%;
+    background: var(--gold);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+  }
+  .note p{
+    font-family:'Caveat', cursive;
+    font-weight:600;
+    font-size: 1.35rem;
+    line-height:1.35;
+    margin:0;
+  }
+  .note span{
+    display:block; margin-top:10px; font-family:'Cormorant Garamond', serif;
+    font-style:italic; font-size:0.75rem; color: var(--wine-2); opacity:0.7;
+  }
+
+  /* ---------- CLOSING ---------- */
+  #closing{ gap:20px; }
+  .diya{
+    width:64px; height:64px; position:relative; margin-bottom:6px;
+  }
+  .flame{
+    position:absolute; left:50%; top:0; transform:translateX(-50%);
+    width:16px; height:26px;
+    background: radial-gradient(circle at 50% 30%, #fff2c4, var(--gold) 55%, transparent 80%);
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    filter: blur(0.3px);
+    animation: flicker 1.8s ease-in-out infinite;
+  }
+  @keyframes flicker{
+    0%,100%{ transform: translateX(-50%) scale(1) rotate(-1deg); opacity:1;}
+    50%{ transform: translateX(-50%) scale(1.08) rotate(2deg); opacity:0.85;}
+  }
+  .diya-base{
+    position:absolute; bottom:0; left:50%; transform:translateX(-50%);
+    width:56px; height:20px; border-radius: 50% 50% 40% 40% / 60% 60% 30% 30%;
+    background: linear-gradient(180deg, var(--gold-soft), #8a6a20);
+  }
+  #closing h2{
+    font-family:'Rozha One', serif; font-weight:400;
+    font-size: clamp(1.6rem, 5vw, 2.4rem);
+    color: var(--cream); margin:0;
+  }
+  #closing p{
+    font-family:'Cormorant Garamond', serif; font-style:italic; font-size:1.15rem;
+    color: var(--gold-soft); max-width:480px; line-height:1.7; margin:0;
+  }
+  .heart-btn{
+    margin-top:10px;
+    background: linear-gradient(135deg, var(--rose), var(--wine-2));
+    border: 1px solid rgba(230,197,128,0.4);
+    color: var(--cream);
+    padding: 12px 30px;
+    border-radius: 999px;
+    font-family:'Mukta', sans-serif; font-size:0.95rem;
+    cursor:pointer;
+    box-shadow: 0 10px 26px rgba(0,0,0,0.35);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  }
+  .heart-btn:hover{ transform: translateY(-3px); box-shadow: 0 14px 32px rgba(0,0,0,0.45); }
+  .footer-mark{
+    margin-top:30px; font-size:0.7rem; letter-spacing:0.2em; text-transform:uppercase;
+    color: rgba(250,241,230,0.35);
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .petal, .flame, .scroll-cue{ animation:none !important; }
+    .letter, .env-flap, .quote-card, .note{ transition:none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="petal-field" id="petalField"></div>
+
+<section id="hero">
+  <div class="eyebrow eng">for Sumerah</div>
+  <div class="envelope-wrap" id="envelope" role="button" tabindex="0" aria-label="Tap here">
+    <div class="envelope">
+      <div class="env-back"></div>
+      <div class="letter"><p class="hindi" style="font-size:0.68rem;">Chhota sa sorry…</p></div>
+      <div class="env-front"></div>
+      <div class="env-flap"></div>
+      <div class="seal hindi">S</div>
+    </div>
+  </div>
+  <p class="tap-hint eng">tap the envelope, khat khol kar padho</p>
+  <h1 class="title hindi">Tu naraz Mat hua kar yar </h1>
+  <div class="scroll-cue eng">↓ scroll karo</div>
+</section>
+
+<section id="sorry">
+  <div class="card">
+    <h2 class="hindi">Sorry, Sumerah</h2>
+    <p>Muje pata me har cheez pe overreact krdeta tu nazarandaaz krdena yar.</p>
+    <p>Overreact karna galat tha, maanta hoon. Par jo thodi sI ghabrahat thi, woh isliye thi kyunki tum mere liye bahut maayne rakhti ho — dar tha kuch galat ho jaane ka.</p>
+    <p>Koshish kr rha yar sudharne ki Or tu sudhaaregi mujee🙂🎀</p>
+    <div class="signoff">— Sorry yar</div>
+  </div>
+</section>
+
+<section id="quotes">
+  <div class="label eng">🫠🫠</div>
+  <div class="quote-stage" id="quoteStage"></div>
+  <div class="quote-dots" id="quoteDots"></div>
+</section>
+
+<section id="notes">
+  <h2 class="hindi">Chhoti chhoti baatein, bade dil se</h2>
+  <div class="notes-grid" id="notesGrid"></div>
+</section>
+
+<section id="closing">
+  <div class="diya">
+    <div class="flame"></div>
+    <div class="diya-base"></div>
+  </div>
+  <h2 class="hindi">I'm sorry. I love you, Sumerah.</h2>
+  <p>Yeh poora Note bas itna kehne ke liye tha —  sorry.</p>
+  <button class="heart-btn" id="heartBtn">Read again ↑</button>
+  <div class="footer-mark">made with love, for Sumera ,from your starlord🫠</div>
+</section>
+
+<script>
+  // Envelope open interaction
+  const envelope = document.getElementById('envelope');
+  function openEnvelope(){
+    envelope.classList.add('open');
+  }
+  envelope.addEventListener('click', openEnvelope);
+  envelope.addEventListener('keypress', (e)=>{
+    if(e.key === 'Enter' || e.key === ' ') openEnvelope();
+  });
+
+  // Floating petals
+  const petalField = document.getElementById('petalField');
+  const petalCount = 22;
+  for(let i=0;i<petalCount;i++){
+    const p = document.createElement('div');
+    p.className = 'petal';
+    const left = Math.random()*100;
+    const duration = 10 + Math.random()*10;
+    const delay = Math.random()*10;
+    const size = 8 + Math.random()*10;
+    p.style.left = left + 'vw';
+    p.style.width = size + 'px';
+    p.style.height = size + 'px';
+    p.style.animationDuration = duration + 's';
+    p.style.animationDelay = '-' + delay + 's';
+    p.style.opacity = (0.3 + Math.random()*0.4).toFixed(2);
+    petalField.appendChild(p);
+  }
+
+  // Quotes carousel
+  const quotes = [
+    "Overreact mera galat sahi, mohabbat kabhi kam nahi hoti.",
+    "Tumhari khamoshi se dar lagta hai, tumhari muskaan se sukoon milta hai.",
+    "Maafi maangna aasan nahi, par tumhe khona usse kahin zyada mushkil hai.",
+    "Dil se nikli galti thi, dil se hi maafi maang raha hoon.",
+    "Tum ho to har Argument bhi pyaar ka hi hissa lagta hai.",
+    "Tumhare bina Sab adhoora yar.",
+    "Meri galti hai, bada dil karke maaf kar do — chhoti si request hai.",
+    "bas tumhe khona nahi chahta.",
+    "Jitna bhi Kuch soch lu keh lu, aakhir mein aana tumhare paas hi hai."
+  ];
+
+  const stage = document.getElementById('quoteStage');
+  const dotsWrap = document.getElementById('quoteDots');
+  quotes.forEach((q, i)=>{
+    const card = document.createElement('div');
+    card.className = 'quote-card' + (i===0 ? ' active' : '');
+    card.innerHTML = `<p class="hindi">${q}</p>`;
+    stage.appendChild(card);
+
+    const dot = document.createElement('div');
+    dot.className = 'dot' + (i===0 ? ' active' : '');
+    dot.addEventListener('click', ()=> showQuote(i));
+    dotsWrap.appendChild(dot);
+  });
+
+  let currentQuote = 0;
+  function showQuote(idx){
+    const cards = stage.querySelectorAll('.quote-card');
+    const dots = dotsWrap.querySelectorAll('.dot');
+    cards[currentQuote].classList.remove('active');
+    dots[currentQuote].classList.remove('active');
+    currentQuote = idx;
+    cards[currentQuote].classList.add('active');
+    dots[currentQuote].classList.add('active');
+  }
+  setInterval(()=>{
+    showQuote((currentQuote + 1) % quotes.length);
+  }, 4200);
+
+  // Heartwarming notes
+  const notes = [
+    { text: "Jab tum hansti ho na, duniya thodi si acchi lagne lagti hai.", tag: "roz ki baat" },
+    { text: "Tumhara gussa bhi pyara lagta hai, bas udaasi nahi dekhi jaati.", tag: "sacchi baat" },
+    { text: "Sorry kehna kaafi nahi, isliye poori zindagi keh kar dikhaunga.", tag: "promise" },
+    { text: "Tum meri sabse acchi aadat ho, jo main kabhi chhodna nahi chahta.", tag: "confession" },
+    { text: "Aaj ki raat sirf ek wish hai — tumhari muskaan wapas aa jaaye.", tag: "aaj ki wish" },
+    { text: "Jitna tumhe pareshan kiya, utni hi khud ko bhi takleef hui.", tag: "sach mein" },
+    { text: "Tumhare message ka wait karna bhi kisi tyohaar se kam nahi lagta.", tag: "daily mood" },
+    { text: "Duniya ki sabse safe jagah tumhare paas hai, mujhe pata hai.", tag: "sach hai" },
+    { text: "Tumhari ek muskaan mera pura din theek kar deti hai.", tag: "roz ka asar" },
+    { text: "Main perfect nahi hoon, par tumhe khush rakhna chhodunga bhi nahi.", tag: "vaada" },
+    { text: "Tumse baat na ho to lagta hai kuch adhoora reh gaya.", tag: "confession" },
+    { text: "Tum jaisi ho waisi hi perfect ho, Bs tum meri ho jaoo.", tag: "sach mein" },
+    { text: "Chhoti baaton pe bhi utna hi pyaar aata hai jitna badi baaton pe.", tag: "note to self" },
+    { text: "Tumhare saath chup rehna bhi baaton se zyada sukoon deta hai.", tag: "sukoon" },
+    { text: "Sorry again for overreacting lekin mera intention kabhi tuje pareshan krne ka nahi thaa.", tag: "sorry" },
+    { text: "Tum hasti raho, baaki sab main sambhal lunga.", tag: "promise" },
+    { text: "Tumhare khushi hi meri priority hy yar.", tag: "hamesha" },
+    { text: "Tumhare bina din adhoora, tumhare saath sabse chhota pal bhi khaas.", tag: "sach mein" }
+  ];
+
+  const notesGrid = document.getElementById('notesGrid');
+  notes.forEach((n, i)=>{
+    const el = document.createElement('div');
+    el.className = 'note';
+    const rot = (i % 2 === 0 ? -1 : 1) * (1 + Math.random()*2.2);
+    el.style.setProperty('--r', rot.toFixed(2) + 'deg');
+    el.innerHTML = `<p class="hindi">${n.text}</p><span>— ${n.tag}</span>`;
+    notesGrid.appendChild(el);
+  });
+
+  // Back to top / reopen
+  document.getElementById('heartBtn').addEventListener('click', ()=>{
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+</script>
+
+</body>
+</html>
